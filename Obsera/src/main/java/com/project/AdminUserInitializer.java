@@ -1,6 +1,6 @@
 package com.project;
 
-import com.project.repository.IUserRepo;
+import com.project.repository.UserDetailsRepository;
 import com.project.entity.User;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
@@ -12,11 +12,11 @@ public class AdminUserInitializer {
 
     @Bean
     public CommandLineRunner createAdminUser(
-            IUserRepo repo,
+            UserDetailsRepository repository,
             PasswordEncoder passwordEncoder
     ){
         return args -> {
-            if(repo.findByUserName("Isha").isEmpty()){
+            if(repository.findByUserName("Isha").isEmpty()){
 
                 User admin = new User();
                 admin.setUserName("Isha");
@@ -26,7 +26,7 @@ public class AdminUserInitializer {
                 );
                 admin.setRole("Admin");
 
-                repo.save(admin);
+                repository.save(admin);
 
                 System.out.println("Default admin created!");
             }

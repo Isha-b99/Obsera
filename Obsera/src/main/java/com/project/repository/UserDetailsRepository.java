@@ -7,7 +7,7 @@ import org.springframework.stereotype.Repository;
 import java.util.Optional;
 
 @Repository
-public interface IUserRepo extends JpaRepository<User,Long> {
+public interface UserDetailsRepository extends JpaRepository<User,Long> {
 
     // custom finder method
     Optional<User> findByUserName(String userName);
