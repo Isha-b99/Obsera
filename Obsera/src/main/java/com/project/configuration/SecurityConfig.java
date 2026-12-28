@@ -31,6 +31,7 @@ public class SecurityConfig {
                 .csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(auth->
                         auth.requestMatchers("/auth/authenticate").permitAll()
+                                .requestMatchers("/api/user/signup").permitAll()
                                 .anyRequest().authenticated());
 //        http.addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
         return http.build();
