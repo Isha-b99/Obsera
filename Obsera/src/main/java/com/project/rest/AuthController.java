@@ -23,10 +23,14 @@ public class AuthController {
 
     @PostMapping("/authenticate")
     public String generateToken(@RequestBody AuthRequest authRequest){
-        authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(authRequest.getUserName(),authRequest.getPassword())
-        );
-        return jwtUtil.generateToken(authRequest.getUserName());
+        try{
+            authenticationManager.authenticate(
+                    new UsernamePasswordAuthenticationToken(authRequest.getUsername(),authRequest.getPassword())
+            );
+            return jwtUtil.generateToken(authRequest.getUsername());
+        } catch(Exception exception){
+            return exception.getMessage();
+        }
     }
 
 }
