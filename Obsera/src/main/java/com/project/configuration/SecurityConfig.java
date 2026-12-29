@@ -33,7 +33,7 @@ public class SecurityConfig {
                         auth.requestMatchers("/auth/authenticate").permitAll()
                                 .requestMatchers("/api/user/signup").permitAll()
                                 .anyRequest().authenticated());
-//        http.addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
+        http.addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
         return http.build();
 
     }
