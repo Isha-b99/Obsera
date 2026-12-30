@@ -1,6 +1,7 @@
 package com.project.service;
 
 import com.project.dto.RegisterUserRequest;
+import com.project.dto.UpdateUserRequest;
 import com.project.entity.User;
 import com.project.dto.UserResponse;
 import com.project.repository.UserRepository;
@@ -45,21 +46,34 @@ public class UserService implements UserServiceInterface {
         Optional<User> optional = userRepository.findByUsername(username);
         if(optional.isPresent()){
             User retrievedUser = optional.get();
-            return new UserResponse(retrievedUser.getUserId(), retrievedUser.getUsername(),retrievedUser.getUserEmail(),
-                    retrievedUser.getRole().name(), retrievedUser.getFullName(), retrievedUser.getCreatedAt(),
-                    retrievedUser.getUpdatedAt());
+            return new UserResponse(retrievedUser.getUserId(), retrievedUser.getUsername(),
+                    retrievedUser.getUserEmail(), retrievedUser.getRole().name(), retrievedUser.getFullName(),
+                    retrievedUser.getCreatedAt(), retrievedUser.getUpdatedAt());
         }
         else{
             throw new RuntimeException("User not found!");
         }
     }
 
-//    @Override
-//    public String updateUser(User user) {
-//        userRepository.save(user);
-//        return "Your account is successfully updated.";
-//    }
-//
+    @Override
+    public UserResponse updateUser(UpdateUserRequest updateUserRequest) {
+        Optional<User> optional = userRepository.findById(updateUserRequest.getId());
+        if(optional.isPresent()){
+            User particularUser = optional.get();
+            particularUser.setUsername(updateUserRequest.getUsername());
+            particularUser.setFullName(updateUserRequest.getFullName());
+            particularUser.setUserEmail(updateUserRequest.getUserEmail());
+            particularUser.setPassword(passwordEncoder.encode(updateUserRequest.getPassword()));
+            User updatedUser = userRepository.save(particularUser);
+            return new UserResponse(updatedUser.getUserId(), updatedUser.getUsername(),
+                    updatedUser.getUserEmail(), updatedUser.getRole().name(), updatedUser.getFullName(),
+                    updatedUser.getCreatedAt(), updatedUser.getUpdatedAt());
+        }
+        else{
+            throw new RuntimeException("User not found!");
+        }
+    }
+
     @Override
     public String deleteUser(String username) {
         Optional<User> optional = userRepository.findByUsername(username);
@@ -72,40 +86,61 @@ public class UserService implements UserServiceInterface {
             throw new RuntimeException("User not found!");
         }
     }
-//
-//    @Override
-//    public String updateUsername(String username) {
-//
-//        return "";
-//    }
-//
-//    @Override
-//    public String updateUserEmail(String username, String updatedUserEmail) {
-//        Optional<User> optional = userRepository.findByUsername(username);
-//        if(optional.isPresent()){
-//            User particularUser = optional.get();
-//            particularUser.setUserEmail(updatedUserEmail);
-//            userRepository.save(particularUser);
-//            return "UserEmail updated to " + particularUser.getUserEmail();
-//        }
-//        else{
-//            throw new RuntimeException("Update failed");
-//        }
-//
-//    }
-//
-//    @Override
-//    public String updatePassword(String username, String password) {
-//        Optional<User> optional = userRepository.findByUsername(username);
-//        if(optional.isPresent()){
-//            User particularUser = optional.get();
-//            particularUser.setPassword(passwordEncoder.encode(password));
-//            userRepository.save(particularUser);
-//            return "Password updated successfully!";
-//        }
-//        else{
-//            throw new RuntimeException("Update failed");
-//        }
-//    }
+
+    @Override
+    public String updateUsername(String username, String updatedUsername) {
+        Optional<User> optional = userRepository.findByUsername(username);
+        if(optional.isPresent()){
+            User particularUser = optional.get();
+            particularUser.setUsername(updatedUsername);
+            User updatedUser = userRepository.save(particularUser);
+            return "Username updated to " + updatedUser.getUsername();
+        }
+        else{
+            throw new RuntimeException("User not found!");
+        }
+    }
+
+    @Override
+    public String updateUserEmail(String username, String updatedUserEmail) {
+        Optional<User> optional = userRepository.findByUsername(username);
+        if(optional.isPresent()){
+            User particularUser = optional.get();
+            particularUser.setUserEmail(updatedUserEmail);
+            User updatedUser = userRepository.save(particularUser);
+            return "UserEmail updated to " + updatedUser.getUserEmail();
+        }
+        else{
+            throw new RuntimeException("Update failed");
+        }
+    }
+
+    @Override
+    public String updateUserFullName(String username, String updatedUserFullName) {
+        Optional<User> optional = userRepository.findByUsername(username);
+        if(optional.isPresent()){
+            User particularUser = optional.get();
+            particularUser.setFullName(updatedUserFullName);
+            User updatedUser = userRepository.save(particularUser);
+            return "User full name updated to " + updatedUser.getFullName();
+        }
+        else{
+            throw new RuntimeException("Update failed");
+        }
+    }
+
+    @Override
+    public String updatePassword(String username, String updatedPassword) {
+        Optional<User> optional = userRepository.findByUsername(username);
+        if(optional.isPresent()){
+            User particularUser = optional.get();
+            particularUser.setPassword(passwordEncoder.encode(updatedPassword));
+            userRepository.save(particularUser);
+            return "Password updated successfully!";
+        }
+        else{
+            throw new RuntimeException("Update failed");
+        }
+    }
 
 }
