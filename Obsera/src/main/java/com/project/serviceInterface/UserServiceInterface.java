@@ -8,10 +8,10 @@ import org.springframework.stereotype.Service;
 @Service
 public interface UserServiceInterface {
     UserResponse registerUser(RegisterUserRequest registerUserRequest);
-    User retreiveUser(String username);
-    String updateUser(User user);
+    UserResponse retreiveUser(String username);
+//    String updateUser(User user);
     String deleteUser(String username);
-    String updateUsername(String username);
-    String updateUserEmail(String username, String updatedUserEmail);
-    String updatePassword(String username, String password);
+//    String updateUsername(String username, String updatedUsername);
+//    String updateUserEmail(String username, String updatedUserEmail);
+//    String updatePassword(String username, String updatedPassword);
 }

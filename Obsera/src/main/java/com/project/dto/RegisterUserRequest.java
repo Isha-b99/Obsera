@@ -5,6 +5,7 @@ import com.project.enums.Role;
 public class RegisterUserRequest {
 
     private String username;
+    private String fullName;
     private String userEmail;
     private String password;
     private Role role;
@@ -39,5 +40,13 @@ public class RegisterUserRequest {
 
     public void setRole(Role role) {
         this.role = role;
+    }
+
+    public String getFullName() {
+        return fullName;
+    }
+
+    public void setFullName(String fullName) {
+        this.fullName = fullName;
     }
 }
