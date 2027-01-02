@@ -1,6 +1,6 @@
 package com.project.rest;
 
-import com.project.dto.AuthRequest;
+import com.project.dto.login.AuthRequest;
 import com.project.utility.JwtUtil;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;

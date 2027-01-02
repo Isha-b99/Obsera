@@ -1,4 +1,4 @@
-package com.project.dto;
+package com.project.dto.user;
 
 import java.time.LocalDateTime;
 

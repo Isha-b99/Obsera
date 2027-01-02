@@ -1,8 +1,7 @@
 package com.project.entity;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.EntityListeners;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import jakarta.persistence.*;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
@@ -13,9 +12,10 @@ import java.time.LocalDateTime;
 @EntityListeners(AuditingEntityListener.class)
 public class Bucket {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long bucketId;
     private String bucketName;
-    private String ownerId;
 
     @CreatedDate
     @Column(updatable = false)
@@ -23,6 +23,10 @@ public class Bucket {
 
     @LastModifiedDate
     private LocalDateTime updatedAt;
+
+    @ManyToOne()
+    @JoinColumn(name = "userId", nullable = false)
+    private User user;
 
     public Long getBucketId() {
         return bucketId;
@@ -40,19 +44,19 @@ public class Bucket {
         this.bucketName = bucketName;
     }
 
-    public String getOwnerId() {
-        return ownerId;
-    }
-
-    public void setOwnerId(String ownerId) {
-        this.ownerId = ownerId;
-    }
-
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }
 
     public LocalDateTime getUpdatedAt() {
         return updatedAt;
+    }
+
+    public User getUser() {
+        return user;
+    }
+
+    public void setUser(User user) {
+        this.user = user;
     }
 }

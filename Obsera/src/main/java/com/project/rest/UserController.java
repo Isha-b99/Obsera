@@ -1,10 +1,11 @@
 package com.project.rest;
 
-import com.project.dto.RegisterUserRequest;
-import com.project.dto.UpdateUserRequest;
-import com.project.dto.UserResponse;
+import com.project.dto.user.RegisterUserRequest;
+import com.project.dto.user.UpdateUserRequest;
+import com.project.dto.user.UserResponse;
 import com.project.enums.Role;
 import com.project.service.UserService;
+import com.project.serviceInterface.UserServiceInterface;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -13,9 +14,9 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/user")
 public class UserController {
 
-    private final UserService userService;
+    private final UserServiceInterface userService;
 
-    public UserController(UserService userService) {
+    public UserController(UserServiceInterface userService) {
         this.userService = userService;
     }
 

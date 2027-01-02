@@ -1,9 +1,9 @@
 package com.project.service;
 
-import com.project.dto.RegisterUserRequest;
-import com.project.dto.UpdateUserRequest;
+import com.project.dto.user.RegisterUserRequest;
+import com.project.dto.user.UpdateUserRequest;
 import com.project.entity.User;
-import com.project.dto.UserResponse;
+import com.project.dto.user.UserResponse;
 import com.project.repository.UserRepository;
 import com.project.serviceInterface.UserServiceInterface;
 import org.springframework.security.crypto.password.PasswordEncoder;

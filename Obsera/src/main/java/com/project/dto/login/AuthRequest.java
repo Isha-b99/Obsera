@@ -1,4 +1,4 @@
-package com.project.dto;
+package com.project.dto.login;
 
 public class AuthRequest {
 

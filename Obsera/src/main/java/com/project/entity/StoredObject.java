@@ -1,8 +1,6 @@
 package com.project.entity;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.EntityListeners;
+import jakarta.persistence.*;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
@@ -13,6 +11,8 @@ import java.time.LocalDateTime;
 @EntityListeners(AuditingEntityListener.class)
 public class StoredObject {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long objectId;
     private String objectName;
     private String objectKey;
