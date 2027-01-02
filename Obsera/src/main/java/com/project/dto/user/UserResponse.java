@@ -1,6 +1,9 @@
 package com.project.dto.user;
 
+import com.project.entity.Bucket;
+
 import java.time.LocalDateTime;
+import java.util.List;
 
 public class UserResponse {
 
@@ -11,6 +14,19 @@ public class UserResponse {
     private final String fullName;
     private final LocalDateTime createdAt;
     private final LocalDateTime updatedAt;
+    private List<Bucket> buckets;
+
+    public UserResponse(Long id, String username, String userEmail, String role, String fullName,
+                        LocalDateTime createdAt, LocalDateTime updatedAt, List<Bucket> buckets) {
+        this.id = id;
+        this.username = username;
+        this.userEmail = userEmail;
+        this.role = role;
+        this.fullName = fullName;
+        this.createdAt = createdAt;
+        this.updatedAt = updatedAt;
+        this.buckets = buckets;
+    }
 
     public UserResponse(Long id, String username, String userEmail, String role, String fullName,
                         LocalDateTime createdAt, LocalDateTime updatedAt) {
@@ -49,5 +65,9 @@ public class UserResponse {
 
     public LocalDateTime getUpdatedAt() {
         return updatedAt;
+    }
+
+    public List<Bucket> getBuckets() {
+        return buckets;
     }
 }

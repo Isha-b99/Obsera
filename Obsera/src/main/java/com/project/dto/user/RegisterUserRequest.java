@@ -1,6 +1,9 @@
 package com.project.dto.user;
 
+import com.project.entity.Bucket;
 import com.project.enums.Role;
+
+import java.util.List;
 
 public class RegisterUserRequest {
 
@@ -9,6 +12,7 @@ public class RegisterUserRequest {
     private String userEmail;
     private String password;
     private Role role;
+    private List<Bucket> buckets;
 
     public String getUsername() {
         return username;
@@ -48,5 +52,13 @@ public class RegisterUserRequest {
 
     public void setFullName(String fullName) {
         this.fullName = fullName;
+    }
+
+    public List<Bucket> getBuckets() {
+        return buckets;
+    }
+
+    public void setBuckets(List<Bucket> buckets) {
+        this.buckets = buckets;
     }
 }

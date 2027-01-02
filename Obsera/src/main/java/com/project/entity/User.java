@@ -2,6 +2,7 @@ package com.project.entity;
 
 import com.project.enums.Role;
 import jakarta.persistence.*;
+import org.hibernate.engine.internal.Cascade;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
@@ -35,8 +36,8 @@ public class User implements UserDetails {
     @LastModifiedDate
     private LocalDateTime updatedAt;
 
-//    @OneToMany(mappedBy = "user")
-//    List<Bucket> buckets = new ArrayList<>();
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL)
+    List<Bucket> buckets = new ArrayList<>();
 
 
     public Role getRole() {
@@ -130,4 +131,11 @@ public class User implements UserDetails {
         return updatedAt;
     }
 
+    public List<Bucket> getBuckets() {
+        return buckets;
+    }
+
+    public void setBuckets(List<Bucket> buckets) {
+        this.buckets = buckets;
+    }
 }

@@ -2,6 +2,7 @@ package com.project.service;
 
 import com.project.dto.user.RegisterUserRequest;
 import com.project.dto.user.UpdateUserRequest;
+import com.project.entity.Bucket;
 import com.project.entity.User;
 import com.project.dto.user.UserResponse;
 import com.project.repository.UserRepository;
@@ -9,6 +10,7 @@ import com.project.serviceInterface.UserServiceInterface;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -35,10 +37,19 @@ public class UserService implements UserServiceInterface {
         user.setRole(registerUserRequest.getRole());
         user.setPassword(passwordEncoder.encode(registerUserRequest.getPassword()));
 
+        List<Bucket> buckets = registerUserRequest.getBuckets();
+        if(buckets != null){
+            for(Bucket bucket : buckets){
+                bucket.setUser(user);
+            }
+
+            user.setBuckets(buckets);
+        }
+
         User savedUser = userRepository.save(user);
         return new UserResponse(savedUser.getUserId(), savedUser.getUsername(),savedUser.getUserEmail(),
                 savedUser.getRole().name(), savedUser.getFullName(), savedUser.getCreatedAt(),
-                savedUser.getUpdatedAt());
+                savedUser.getUpdatedAt(), savedUser.getBuckets());
     }
 
     @Override
@@ -48,7 +59,7 @@ public class UserService implements UserServiceInterface {
             User retrievedUser = optional.get();
             return new UserResponse(retrievedUser.getUserId(), retrievedUser.getUsername(),
                     retrievedUser.getUserEmail(), retrievedUser.getRole().name(), retrievedUser.getFullName(),
-                    retrievedUser.getCreatedAt(), retrievedUser.getUpdatedAt());
+                    retrievedUser.getCreatedAt(), retrievedUser.getUpdatedAt(), retrievedUser.getBuckets());
         }
         else{
             throw new RuntimeException("User not found!");

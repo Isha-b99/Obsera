@@ -26,14 +26,11 @@ public class Bucket {
 
     @ManyToOne()
     @JoinColumn(name = "userId", nullable = false)
+    @JsonIgnore
     private User user;
 
     public Long getBucketId() {
         return bucketId;
-    }
-
-    public void setBucketId(Long bucketId) {
-        this.bucketId = bucketId;
     }
 
     public String getBucketName() {
@@ -59,4 +56,5 @@ public class Bucket {
     public void setUser(User user) {
         this.user = user;
     }
+
 }
