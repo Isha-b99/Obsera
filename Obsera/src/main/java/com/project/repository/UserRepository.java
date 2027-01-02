@@ -11,4 +11,8 @@ public interface UserRepository extends JpaRepository<User,Long> {
 
     // custom finder method
     Optional<User> findByUsername(String userName);
+    boolean existsByUsernameAndUserIdNot(String username, Long userId);
+    boolean existsByUserEmailAndUserIdNot(String userEmail, Long userId);
+    boolean existsByUsername(String username);
+    boolean existsByUserEmail(String userEmail);
 }

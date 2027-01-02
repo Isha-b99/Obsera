@@ -1,5 +1,6 @@
 package com.project.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
@@ -27,6 +28,12 @@ public class StoredObject {
 
     @LastModifiedDate
     private LocalDateTime updatedAt;
+
+    @ManyToOne()
+    @JoinColumn(name = "bucketId", nullable = false)
+    @JsonIgnore
+    private Bucket bucket;
+
 
     public Long getObjectId() {
         return objectId;
@@ -90,5 +97,13 @@ public class StoredObject {
 
     public LocalDateTime getUpdatedAt() {
         return updatedAt;
+    }
+
+    public Bucket getBucket() {
+        return bucket;
+    }
+
+    public void setBucket(Bucket bucket) {
+        this.bucket = bucket;
     }
 }

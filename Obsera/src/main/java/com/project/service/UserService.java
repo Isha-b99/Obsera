@@ -7,6 +7,8 @@ import com.project.entity.User;
 import com.project.dto.user.UserResponse;
 import com.project.repository.UserRepository;
 import com.project.serviceInterface.UserServiceInterface;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -26,6 +28,7 @@ public class UserService implements UserServiceInterface {
 
     @Override
     public UserResponse registerUser(RegisterUserRequest registerUserRequest){
+
         if(userRepository.findByUsername(registerUserRequest.getUsername()).isPresent()){
             throw new RuntimeException("User already exists");
         }
@@ -52,106 +55,151 @@ public class UserService implements UserServiceInterface {
                 savedUser.getUpdatedAt(), savedUser.getBuckets());
     }
 
-    @Override
-    public UserResponse retreiveUser(String username) {
-        Optional<User> optional = userRepository.findByUsername(username);
-        if(optional.isPresent()){
-            User retrievedUser = optional.get();
-            return new UserResponse(retrievedUser.getUserId(), retrievedUser.getUsername(),
-                    retrievedUser.getUserEmail(), retrievedUser.getRole().name(), retrievedUser.getFullName(),
-                    retrievedUser.getCreatedAt(), retrievedUser.getUpdatedAt(), retrievedUser.getBuckets());
-        }
-        else{
-            throw new RuntimeException("User not found!");
-        }
-    }
 
     @Override
-    public UserResponse updateUser(UpdateUserRequest updateUserRequest) {
-        Optional<User> optional = userRepository.findById(updateUserRequest.getId());
-        if(optional.isPresent()){
-            User particularUser = optional.get();
-            particularUser.setUsername(updateUserRequest.getUsername());
-            particularUser.setFullName(updateUserRequest.getFullName());
-            particularUser.setUserEmail(updateUserRequest.getUserEmail());
-            particularUser.setPassword(passwordEncoder.encode(updateUserRequest.getPassword()));
-            User updatedUser = userRepository.save(particularUser);
-            return new UserResponse(updatedUser.getUserId(), updatedUser.getUsername(),
-                    updatedUser.getUserEmail(), updatedUser.getRole().name(), updatedUser.getFullName(),
-                    updatedUser.getCreatedAt(), updatedUser.getUpdatedAt());
-        }
-        else{
-            throw new RuntimeException("User not found!");
-        }
+    public UserResponse retreiveUser(String username) {
+
+        User particularUser = getParticularUser(username);
+
+        return new UserResponse(particularUser.getUserId(), particularUser.getUsername(),
+                particularUser.getUserEmail(), particularUser.getRole().name(), particularUser.getFullName(),
+                particularUser.getCreatedAt(), particularUser.getUpdatedAt(), particularUser.getBuckets());
     }
+
+
+    @Override
+    public UserResponse updateUser(UpdateUserRequest request) {
+
+        String tokenExtractedUsername = SecurityContextHolder
+                .getContext()
+                .getAuthentication()
+                .getName();
+
+        User user = userRepository
+                .findByUsername(tokenExtractedUsername)
+                .orElseThrow(() -> new RuntimeException("User not found!"));
+
+        if(!user.getUserId().equals(request.getId())){
+            throw new AccessDeniedException("Access Denied!");
+        }
+
+
+        if (userRepository.existsByUsernameAndUserIdNot(request.getUsername(), user.getUserId())) {
+            throw new RuntimeException("Username already exists!");
+        }
+
+        if (userRepository.existsByUserEmailAndUserIdNot(request.getUserEmail(), user.getUserId())) {
+            throw new RuntimeException("Email already exists!");
+        }
+
+        user.setUsername(request.getUsername());
+        user.setFullName(request.getFullName());
+        user.setUserEmail(request.getUserEmail());
+
+        if (request.getPassword() != null && !request.getPassword().isBlank()) {
+            user.setPassword(passwordEncoder.encode(request.getPassword()));
+        }
+
+        User updatedUser = userRepository.save(user);
+
+        return new UserResponse(
+                updatedUser.getUserId(),
+                updatedUser.getUsername(),
+                updatedUser.getUserEmail(),
+                updatedUser.getRole().name(),
+                updatedUser.getFullName(),
+                updatedUser.getCreatedAt(),
+                updatedUser.getUpdatedAt()
+        );
+    }
+
 
     @Override
     public String deleteUser(String username) {
-        Optional<User> optional = userRepository.findByUsername(username);
-        if(optional.isPresent()){
-            Long particularUserId = optional.get().getUserId();
-            userRepository.deleteById(particularUserId);
-            return "Your account is successfully deleted.";
-        }
-        else{
-            throw new RuntimeException("User not found!");
-        }
+
+        User particularUser = getParticularUser(username);
+
+        userRepository.delete(particularUser);
+        return "Your account is successfully deleted.";
     }
+
 
     @Override
     public String updateUsername(String username, String updatedUsername) {
-        Optional<User> optional = userRepository.findByUsername(username);
-        if(optional.isPresent()){
-            User particularUser = optional.get();
-            particularUser.setUsername(updatedUsername);
-            User updatedUser = userRepository.save(particularUser);
-            return "Username updated to " + updatedUser.getUsername();
+
+        User user = getParticularUser(username);
+
+        if (user.getUsername().equals(updatedUsername)) {
+            return "Username is unchanged.";
         }
-        else{
-            throw new RuntimeException("User not found!");
+
+        if (userRepository.existsByUsername(updatedUsername)) {
+            throw new RuntimeException("Username already exists!");
         }
+
+        user.setUsername(updatedUsername);
+        userRepository.save(user);
+
+        return "Username updated successfully!";
     }
+
 
     @Override
     public String updateUserEmail(String username, String updatedUserEmail) {
-        Optional<User> optional = userRepository.findByUsername(username);
-        if(optional.isPresent()){
-            User particularUser = optional.get();
-            particularUser.setUserEmail(updatedUserEmail);
-            User updatedUser = userRepository.save(particularUser);
-            return "UserEmail updated to " + updatedUser.getUserEmail();
+
+        User user = getParticularUser(username);
+
+        if (user.getUserEmail().equals(updatedUserEmail)) {
+            return "Email is unchanged.";
         }
-        else{
-            throw new RuntimeException("Update failed");
+
+        if (userRepository.existsByUserEmail(updatedUserEmail)) {
+            throw new RuntimeException("Email already exists!");
         }
+
+        user.setUserEmail(updatedUserEmail);
+        userRepository.save(user);
+
+        return "Email updated successfully!";
     }
+
 
     @Override
     public String updateUserFullName(String username, String updatedUserFullName) {
-        Optional<User> optional = userRepository.findByUsername(username);
-        if(optional.isPresent()){
-            User particularUser = optional.get();
-            particularUser.setFullName(updatedUserFullName);
-            User updatedUser = userRepository.save(particularUser);
-            return "User full name updated to " + updatedUser.getFullName();
-        }
-        else{
-            throw new RuntimeException("Update failed");
-        }
+
+        User particularUser = getParticularUser(username);
+
+        particularUser.setFullName(updatedUserFullName);
+        User updatedUser = userRepository.save(particularUser);
+        return "User full name updated to " + updatedUser.getFullName();
     }
+
 
     @Override
     public String updatePassword(String username, String updatedPassword) {
-        Optional<User> optional = userRepository.findByUsername(username);
-        if(optional.isPresent()){
-            User particularUser = optional.get();
-            particularUser.setPassword(passwordEncoder.encode(updatedPassword));
-            userRepository.save(particularUser);
-            return "Password updated successfully!";
+
+        User particularUser = getParticularUser(username);
+
+        particularUser.setPassword(passwordEncoder.encode(updatedPassword));
+        User updatedUser = userRepository.save(particularUser);
+        return "Password updated successfully!";
+    }
+
+
+    private User getParticularUser(String username) {
+
+        String tokenExtractedUsername = SecurityContextHolder
+                .getContext()
+                .getAuthentication()
+                .getName();
+
+        if(!tokenExtractedUsername.equals(username)){
+            throw new AccessDeniedException("Access Denied!");
         }
-        else{
-            throw new RuntimeException("Update failed");
-        }
+
+        return userRepository
+                .findByUsername(tokenExtractedUsername)
+                .orElseThrow(() -> new RuntimeException("User not found"));
     }
 
 }
